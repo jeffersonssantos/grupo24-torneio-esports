@@ -1,7 +1,5 @@
 from django.db import models
 
-from django.db import models
-
 
 class Partida(models.Model):
     STATUS_CHOICES = [
@@ -10,8 +8,8 @@ class Partida(models.Model):
         ("finalizada", "Finalizada"),
     ]
     
-    time_a = models.CharField(max_length=100)
-    time_b = models.CharField(max_length=100)
+    time_a = models.CharField("Time A", max_length=100)
+    time_b = models.CharField("Time B", max_length=100)
     data_hora = models.DateTimeField()
     placar_a = models.PositiveIntegerField(default=0)
     placar_b = models.PositiveIntegerField(default=0)
