@@ -7,8 +7,22 @@ from .serializers import PartidaSerializer
 
 
 class PartidaViewSet(viewsets.ModelViewSet):
-    queryset = Partida.objects.all()
     serializer_class = PartidaSerializer
+
+    def get_queryset(self):
+        queryset = Partida.objects.all()
+
+        if self.action == "list":
+            status = self.request.query_params.get("status")
+            fase = self.request.query_params.get("fase")
+
+            if status:
+                queryset = queryset.filter(status=status)
+            if fase:
+                queryset = queryset.filter(fase__iexact=fase)
+
+        return queryset
+
 
 
 @api_view(["GET"])
