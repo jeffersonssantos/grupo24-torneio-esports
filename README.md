@@ -262,6 +262,7 @@ Resposta `200 OK`: a partida com os placares gravados, `status` igual a
     "vencedor": "LOUD"
 }
 ```
+O vencedor é calculado a partir dos placares e devolvido na resposta; o model Partida não possui um campo para guardá-lo.
 
 Empate (`{"placar_a": 1, "placar_b": 1}`), resposta `400 Bad Request`:
 
