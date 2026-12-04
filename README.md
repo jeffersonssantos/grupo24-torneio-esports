@@ -32,8 +32,8 @@ automaticamente e empates são recusados.
 Dentro da pasta onde você quer o projeto:
 
 ```bash
-git clone <URL-DO-REPOSITORIO>
-cd <PASTA-DO-PROJETO>
+git clone https://github.com/jeffersonssantos/grupo24-torneio-esports.git
+cd grupo24-torneio-esports
 python -m venv venv
 ```
 
