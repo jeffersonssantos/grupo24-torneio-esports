@@ -308,7 +308,7 @@ Partida inexistente (`GET /api/partidas/9999/`), resposta `404 Not Found`:
 
 ```json
 {
-    "detail": "Não encontrado."
+    "detail": "No Partida matches the given query."
 }
 ```
 
