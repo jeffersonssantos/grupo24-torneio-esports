@@ -66,8 +66,23 @@ class Partida(models.Model):
         ("finalizada", "Finalizada"),
     ]
 
-    time_a = models.CharField("Time A", max_length=100)
-    time_b = models.CharField("Time B", max_length=100)
+    time_a = models.ForeignKey(
+        Time,
+        on_delete=models.PROTECT,
+        related_name="partidas_como_a",
+        verbose_name="Time A",
+    )
+    time_b = models.ForeignKey(
+        Time,
+        on_delete=models.PROTECT,
+        related_name="partidas_como_b",
+        verbose_name="Time B",
+    )
+    campeonato = models.ForeignKey(
+        Campeonato,
+        on_delete=models.PROTECT,
+        related_name="partidas",
+    )
     data_hora = models.DateTimeField()
     placar_a = models.PositiveIntegerField(default=0)
     placar_b = models.PositiveIntegerField(default=0)
