@@ -56,6 +56,8 @@ class Jogador(models.Model):
         return self.nickname
 
     class Meta:
+        verbose_name = "Jogador"
+        verbose_name_plural = "Jogadores"
         ordering = ["nickname"]
 
 
