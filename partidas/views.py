@@ -2,9 +2,28 @@ from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
 
-from .models import Partida
-from .serializers import PartidaSerializer
+from .models import Campeonato, Jogador, Partida, Time
+from .serializers import (
+    CampeonatoSerializer,
+    JogadorSerializer,
+    PartidaSerializer,
+    TimeSerializer,
+)
 
+
+class TimeViewSet(viewsets.ModelViewSet):
+    queryset = Time.objects.all()
+    serializer_class = TimeSerializer
+
+
+class CampeonatoViewSet(viewsets.ModelViewSet):
+    queryset = Campeonato.objects.all()
+    serializer_class = CampeonatoSerializer
+
+
+class JogadorViewSet(viewsets.ModelViewSet):
+    queryset = Jogador.objects.select_related("time")
+    serializer_class = JogadorSerializer
 
 class PartidaViewSet(viewsets.ModelViewSet):
     serializer_class = PartidaSerializer
