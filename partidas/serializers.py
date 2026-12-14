@@ -1,6 +1,29 @@
 from rest_framework import serializers
+from .models import Campeonato, Jogador, Partida, Time
 
-from .models import Partida
+
+class TimeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Time
+        fields = ["id", "nome", "sigla", "cidade", "data_fundacao"]
+        read_only_fields = ["id"]
+
+
+class CampeonatoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Campeonato
+        fields = ["id", "nome", "ano", "formato", "data_inicio"]
+        read_only_fields = ["id"]
+
+
+class JogadorSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Jogador
+        fields = ["id", "nome", "nickname", "funcao", "ativo", "time"]
+        read_only_fields = ["id"]
+        extra_kwargs = {
+            "time": {"error_messages": {"does_not_exist": "O time informado não existe."}},
+        }
 
 class PartidaSerializer(serializers.ModelSerializer):
     placar_a = serializers.IntegerField(
