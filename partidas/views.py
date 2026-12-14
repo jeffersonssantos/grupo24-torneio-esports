@@ -1,6 +1,7 @@
 from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
+from rest_framework.exceptions import ValidationError 
 
 from .models import Campeonato, Jogador, Partida, Time
 from .serializers import (
@@ -10,6 +11,12 @@ from .serializers import (
     TimeSerializer,
 )
 
+
+def inteiro_ou_400(valor, nome):
+    try:
+        return int(valor)
+    except ValueError:
+        raise ValidationError({nome: "Informe o id como número inteiro."})
 
 class TimeViewSet(viewsets.ModelViewSet):
     queryset = Time.objects.all()
@@ -29,16 +36,28 @@ class PartidaViewSet(viewsets.ModelViewSet):
     serializer_class = PartidaSerializer
 
     def get_queryset(self):
-        queryset = Partida.objects.all()
+        queryset = Partida.objects.select_related("time_a", "time_b", "campeonato")
 
         if self.action == "list":
-            status = self.request.query_params.get("status")
-            fase = self.request.query_params.get("fase")
+            params = self.request.query_params
+            status_param = params.get("status")
+            fase_param = params.get("fase")
+            campeonato_param = params.get("campeonato")
+            time_a_param = params.get("time_a")
+            time_b_param = params.get("time_b")
 
-            if status:
-                queryset = queryset.filter(status=status)
-            if fase:
-                queryset = queryset.filter(fase__iexact=fase)
+            if status_param:
+                queryset = queryset.filter(status=status_param)
+            if fase_param:
+                queryset = queryset.filter(fase__iexact=fase_param)
+            if campeonato_param:
+                queryset = queryset.filter(
+                    campeonato_id=inteiro_ou_400(campeonato_param, "campeonato")
+                )
+            if time_a_param:
+                queryset = queryset.filter(time_a_id=inteiro_ou_400(time_a_param, "time_a"))
+            if time_b_param:
+                queryset = queryset.filter(time_b_id=inteiro_ou_400(time_b_param, "time_b"))
 
         return queryset
 
@@ -81,7 +100,7 @@ class PartidaViewSet(viewsets.ModelViewSet):
         partida.save()
 
         dados = self.get_serializer(partida).data
-        dados["vencedor"] = partida.time_a if placar_a > placar_b else partida.time_b
+        dados["vencedor"] = partida.time_a.nome if placar_a > placar_b else partida.time_b.nome
         return Response(dados, status=status.HTTP_200_OK)
 
 
