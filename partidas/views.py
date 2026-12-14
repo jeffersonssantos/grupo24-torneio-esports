@@ -1,3 +1,4 @@
+from django.db.models import ProtectedError   
 from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
@@ -12,27 +13,40 @@ from .serializers import (
 )
 
 
+
+class ExclusaoProtegidaMixin:
+    """Troca o erro 500 por 409 quando o registro está em uso (PROTECT)."""
+
+    def destroy(self, request, *args, **kwargs):
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return Response(
+                {"erro": "Este registro está em uso e não pode ser removido."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
 def inteiro_ou_400(valor, nome):
     try:
         return int(valor)
     except ValueError:
         raise ValidationError({nome: "Informe o id como número inteiro."})
 
-class TimeViewSet(viewsets.ModelViewSet):
+class TimeViewSet(ExclusaoProtegidaMixin, viewsets.ModelViewSet):
     queryset = Time.objects.all()
     serializer_class = TimeSerializer
 
 
-class CampeonatoViewSet(viewsets.ModelViewSet):
+class CampeonatoViewSet(ExclusaoProtegidaMixin, viewsets.ModelViewSet):
     queryset = Campeonato.objects.all()
     serializer_class = CampeonatoSerializer
 
 
-class JogadorViewSet(viewsets.ModelViewSet):
+class JogadorViewSet(ExclusaoProtegidaMixin, viewsets.ModelViewSet):
     queryset = Jogador.objects.select_related("time")
     serializer_class = JogadorSerializer
 
-class PartidaViewSet(viewsets.ModelViewSet):
+class PartidaViewSet(ExclusaoProtegidaMixin, viewsets.ModelViewSet):
     serializer_class = PartidaSerializer
 
     def get_queryset(self):
