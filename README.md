@@ -324,7 +324,7 @@ Time que não existe (`POST /api/partidas/` com `"time_a": 9999`), resposta `400
 ```json
 {
     "time_a": [
-        "Pk inválido \"9999\" - objeto não existe."
+        "Pk inválido \"9999\" - O time A informado não existe."
     ]
 }
 ```
